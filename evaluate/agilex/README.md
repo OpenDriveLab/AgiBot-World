@@ -25,6 +25,8 @@ python agilex_dataset_filter.py --root_dir /path/to/your/hdf5/files
 
 This tool performs comprehensive outlier analysis on HDF5 files by calculating Z-scores based on global mean and standard deviation across all data. It identifies data points that exceed the specified threshold (default 5 standard deviations) and outputs a detailed list of files containing these outliers. The analysis helps ensure data quality by flagging potentially problematic episodes that may contain sensor errors or abnormal robot behaviors.
 
+The filter computes each joint's statistics from finite readings only. A file containing `NaN` or infinity is flagged with an infinite score so that a missing sensor reading cannot hide outliers in other episodes.
+
 **Arguments**:
 - `root_dir` - Directory containing HDF5 files
 - `std_threshold` - Standard deviation threshold (default: `5.0`)

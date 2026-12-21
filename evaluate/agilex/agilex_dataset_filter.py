@@ -8,6 +8,7 @@ def analyze_outliers_by_std(root_dir: str, data_key: str, std_threshold: float =
     """
     Analyzes HDF5 files to find outliers based on the global mean and standard deviation.
     An outlier is defined as a value outside of mean ± (std_threshold * std).
+    Non-finite readings are excluded from the statistics and reported with an infinite score.
 
     Args:
         root_dir (str): Directory containing the .hdf5 files.
@@ -35,9 +36,9 @@ def analyze_outliers_by_std(root_dir: str, data_key: str, std_threshold: float =
         print(f"No data found for key '{data_key}' in any files.")
         return
 
-    combined_data = np.concatenate(all_data, axis=0)
-    global_mean = np.mean(combined_data, axis=0)
-    global_std = np.std(combined_data, axis=0)
+    combined_data = np.ma.masked_invalid(np.concatenate(all_data, axis=0), copy=False)
+    global_mean = combined_data.mean(axis=0).filled(0.0)
+    global_std = combined_data.std(axis=0).filled(1.0)
 
     # Avoid division by zero for dimensions with no variance
     global_std[global_std == 0] = 1e-9
@@ -58,6 +59,7 @@ def analyze_outliers_by_std(root_dir: str, data_key: str, std_threshold: float =
 
                 # Calculate z-score for all data points
                 z_scores = np.abs((data - global_mean) / global_std)
+                z_scores[~np.isfinite(data)] = np.inf
 
                 # Find where z_score exceeds the threshold
                 outlier_mask = z_scores > std_threshold
