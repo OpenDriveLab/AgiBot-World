@@ -16,17 +16,34 @@ import sys
 from collections import Counter
 from typing import Dict
 
-import cv2
-import imageio
 import numpy as np
+try:
+    import cv2
+except Exception:  # optional on NPU inference env
+    cv2 = None
+try:
+    import imageio
+except Exception:
+    imageio = None
 import torch
 import torch.nn.functional as F
-import torchvision.transforms as T
 import transformers
-from decord import VideoReader
 from PIL import Image
 from torch.utils.data import ConcatDataset, WeightedRandomSampler
-from torchvision.transforms.functional import InterpolationMode
+try:
+    import torchvision.transforms as T
+    from torchvision.transforms.functional import InterpolationMode
+except Exception:
+    from go1.internvl.train import transform_shim as T
+
+    class _Interp:
+        BICUBIC = "bicubic"
+
+    InterpolationMode = _Interp
+try:
+    from decord import VideoReader
+except Exception:
+    VideoReader = None
 
 from go1.internvl.conversation import get_conv_template
 

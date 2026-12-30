@@ -1,7 +1,7 @@
 from typing import List, Optional, Tuple
 
 import torch
-from timm.models.vision_transformer import Mlp
+from go1.internvl.model.compat_layers import Mlp
 from torch import nn
 
 from go1.internvl.model.go1.modeling_action_expert import ActionExpertModel, ActionExpertPretrainedModel

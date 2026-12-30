@@ -8,7 +8,7 @@ import torch.nn.functional as F
 import transformers
 from diffusers.schedulers.scheduling_ddpm import DDPMScheduler
 from diffusers.schedulers.scheduling_dpmsolver_multistep import DPMSolverMultistepScheduler
-from timm.models.vision_transformer import Mlp
+from go1.internvl.model.compat_layers import Mlp
 from torch import nn
 from transformers.modeling_outputs import CausalLMOutputWithPast, ModelOutput
 from transformers.modeling_utils import PreTrainedModel
