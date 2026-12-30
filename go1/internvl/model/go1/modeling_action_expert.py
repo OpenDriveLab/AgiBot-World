@@ -695,6 +695,7 @@ class ActionExpertModel(ActionExpertPretrainedModel):
                     vlm_key_values[idx],
                     attention_mask,
                     position_ids,
+                    position_ids_k,
                     past_key_value,
                     output_attentions,
                     use_cache,
