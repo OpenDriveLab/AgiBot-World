@@ -55,7 +55,7 @@ def apply_rotary_pos_emb_go1(q, k, cos, sin, position_ids, unsqueeze_dim=1):
     cos_q = cos[position_ids].unsqueeze(unsqueeze_dim)
     sin_q = sin[position_ids].unsqueeze(unsqueeze_dim)
     q_embed = (q * cos_q) + (rotate_half(q) * sin_q)
-    position_ids_k = torch.arange(k.shape[2]).repeat(k.shape[0], 1)
+    position_ids_k = torch.arange(k.shape[2], device=k.device).repeat(k.shape[0], 1)
     cos_k = cos[position_ids_k].unsqueeze(unsqueeze_dim)
     sin_k = sin[position_ids_k].unsqueeze(unsqueeze_dim)
     k_embed = (k * cos_k) + (rotate_half(k) * sin_k)
