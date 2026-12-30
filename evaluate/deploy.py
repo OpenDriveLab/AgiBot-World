@@ -115,8 +115,16 @@ class GO1Infer:
         self,
         model_path: Union[str, Path],
         data_stats_path: Union[str, Path] = None,
+        device: Union[str, torch.device, None] = None,
     ) -> Path:
-        self.device = torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu")
+        if device is not None:
+            self.device = torch.device(device)
+        elif hasattr(torch, "npu") and torch.npu.is_available():
+            self.device = torch.device("npu:0")
+        elif torch.cuda.is_available():
+            self.device = torch.device("cuda:0")
+        else:
+            self.device = torch.device("cpu")
 
         self.config = GO1ModelConfig.from_pretrained(
             model_path,
@@ -132,6 +140,8 @@ class GO1Infer:
 
         self.go1 = GO1Model.from_pretrained(model_path, config=self.config)
         self.go1.to(torch.bfloat16).to(self.device)
+        if hasattr(self.go1.language_model, "_set_output_logits"):
+            self.go1.language_model._set_output_logits(False)
 
         self.img_transform = build_transform(
             is_train=False, input_size=self.image_size, pad2square=self.config.pad2square
